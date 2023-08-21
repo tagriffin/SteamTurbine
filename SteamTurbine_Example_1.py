@@ -1,6 +1,5 @@
 # Aufgabe 8.1 Steam Turbine with Losses
-from tt1_Tools import Steam_Turbine_edit5 as ST
-import CoolProp
+from src.main.utils import Steam_Turbine_edit5 as ST
 from CoolProp.CoolProp import PropsSI
 
 p1 = 80 # bar
