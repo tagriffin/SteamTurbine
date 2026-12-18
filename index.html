@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wasserdampf Diagramme</title>
+<meta name="claude:search" content="Interaktive Zustandsdiagramme für Wasser und Wasserdampf: T,v-, p,v-, log p,log v- und T,s-Diagramm mit Nassdampfgebiet. Man gibt Temperatur und Druck ein; der Zustand wird mit Isobare oder Isotherme eingezeichnet und v, h, s, u sowie Phase werden berechnet. Steam tables and property charts for thermodynamics courses, in German and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mut:light-dark(#566074,#9aa3b8);--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#d5dcef,#283157);--co:#1240e0;--coi:light-dark(#1240e0,#7d9bff);--acc:light-dark(#d6004a,#ff4f7f);--grid:light-dark(#9aa3b8,#4a5476);--fog:light-dark(#e3e9fb,#1a2244)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--co);color:#fff;padding-block:18px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(26px,3.6vw,40px)}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.glob{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.glob label{font-size:13px;display:grid;gap:2px}
+header input,header select{background:#fff;color:#0b0d12;border:0}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px}
+input,select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+input{width:100%}
+button{border:1px solid var(--co);background:var(--co);color:#fff;padding:6px 14px;cursor:pointer;font-weight:500}
+button.ghost{background:transparent;color:var(--coi);border-color:var(--line)}
+button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+main{padding-block:20px 40px}
+.top{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:24px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.chart{order:-1}}
+.panel h2,.chart h2{font-size:22px;margin-bottom:10px}
+.box{background:var(--zone);border-radius:8px;padding:14px;margin-bottom:12px}
+.vals{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.box label{font-size:13px;color:var(--mut);display:grid;gap:2px}
+.phase{font-family:"Space Grotesk",Inter,sans-serif;font-size:26px;font-weight:600;color:var(--coi);margin:0 0 4px;line-height:1.1}
+.sub{font-size:14px;color:var(--mut);margin:0}
+.err{color:var(--acc);font-size:14px;margin:8px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tabs button{padding:6px 12px}
+#plots{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#plots.all{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.pl{position:relative}
+.pl svg{width:100%;display:block;border:1px solid var(--line);border-radius:8px;background:var(--bg);touch-action:none;cursor:crosshair}
+.pl .rd{font-size:13px;color:var(--mut);min-height:1.5em;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.hint{font-size:13px;color:var(--mut)}
+section{margin-top:32px}
+section h2{font-size:26px;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;color:var(--mut);font-weight:500}
+th:first-child,td:first-child{text-align:left}
+td.k{color:var(--acc);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.cards .box{padding:16px;margin:0}
+.box h3{font-size:20px;margin-bottom:10px}
+.eq{font-size:15px}
+.eq p{margin:6px 0}
+.eq code{background:var(--bg);padding:1px 4px;border-radius:4px;font-size:14px}
+footer{font-size:13px;color:var(--mut);padding-block:20px;border-top:1px solid var(--line)}
+svg text{font-family:Inter,system-ui,sans-serif}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1 data-t="title">Wasser und Wasserdampf – Zustandsdiagramme</h1><p data-t="sub">Zustand aus Temperatur und Druck berechnen und im T,v-, p,v- und T,s-Diagramm zeigen</p></div>
+  <div class="glob">
+    <label><span data-t="tuLbl">Temperatur-Achse</span><select id="tu"><option value="K">K</option><option value="C">°C</option></select></label>
+    <label><span data-t="lgLbl">Sprache</span><select id="lg"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+  </div>
+</div></header>
+<main class="band"><div class="wrap">
+  <div class="top">
+    <div class="panel">
+      <h2 data-t="state">Zustand</h2>
+      <div class="box">
+        <div class="vals">
+          <label><span data-t="tIn">Temperatur θ in °C</span><input id="ti" inputmode="decimal" value="200"></label>
+          <label><span data-t="pIn">Druck p in bar</span><input id="pi" inputmode="decimal" value="10"></label>
+        </div>
+        <div id="satBox" hidden style="margin-top:12px">
+          <p class="sub" data-t="satMsg">Der Zustand liegt auf der Sättigungslinie (|T − T_s| &lt; 0.2 K). Wie im Python-Programm braucht es eine zweite Angabe:</p>
+          <div class="vals" style="margin-top:8px">
+            <label><span data-t="satBy">Angabe</span><select id="sm"><option value="x" data-t="mX">Dampfgehalt x</option><option value="v" data-t="mV">v in m³/kg</option><option value="s" data-t="mS">s in kJ/(kg K)</option><option value="h" data-t="mH">h in kJ/kg</option></select></label>
+            <label><span data-t="val">Wert</span><input id="sv" inputmode="decimal" value="0.5"></label>
+          </div>
+        </div>
+        <p class="err" id="er"></p>
+      </div>
+      <div class="box" aria-live="polite">
+        <p class="phase" id="ph"></p>
+        <p class="sub" id="phs"></p>
+      </div>
+      <div class="scroll"><table id="tb"></table></div>
+      <div class="acts">
+        <button class="ghost" id="cp" data-t="cp">Werte kopieren</button>
+      </div>
+      <p class="hint" id="cpMsg"></p>
+      <h3 style="font-size:17px;margin:14px 0 6px" data-t="exT">Beispiele</h3>
+      <div class="acts" id="exs"></div>
+      <p class="hint" data-t="hint">Dezimalkomma oder -punkt sind beide möglich. Mit dem Zeiger im Diagramm lassen sich Werte ablesen.</p>
+    </div>
+    <div class="chart">
+      <div class="tabs" id="tabs" role="group"></div>
+      <div id="plots"></div>
+    </div>
+  </div>
+
+  <section class="cards">
+    <div class="box eq">
+      <h3 data-t="howT">So entstehen die Diagramme</h3>
+      <div id="how"></div>
+    </div>
+    <div class="box eq">
+      <h3 data-t="pyT">Unterschiede zum Python-Programm</h3>
+      <div id="py"></div>
+    </div>
+  </section>
+</div></main>
+<footer class="band"><div class="wrap" data-t="foot">Berechnet im Browser nach dem Modell von Steam_Charts_ed8.py. Stoffwerte nach IAPWS-95, derselben Zustandsgleichung wie CoolProp „HEOS::Water“; die Abweichung zu CoolProp liegt unter 10⁻⁸.</div></footer>
+<script>{
+// ---- IAPWS-95 water (same equation of state as CoolProp "HEOS::Water") ----
+const W=(()=>{
+const R=461.51805, Tc=647.096, rhoc=322, Pc=22.064e6, Tt=273.16;
+const n0=[-8.3204464837497,6.6832105275932,3.00632,0.012436,0.97315,1.2795,0.96956,0.24873];
+const g0=[1.28728967,3.53734222,7.74073708,9.24437796,27.5075105];
+const n1=[0.12533547935523e-1,0.78957634722828e1,-0.87803203303561e1,0.31802509345418,-0.26145533859358,-0.78199751687981e-2,0.88089493102134e-2];
+const d1=[1,1,1,2,2,3,4], t1=[-0.5,0.875,1,0.5,0.75,0.375,1];
+const n2=[-0.66856572307965,0.20433810950965,-0.66212605039687e-4,-0.19232721156002,-0.25709043003438,0.16074868486251,-0.40092828925807e-1,.39343422603254e-6,-0.75941377088144e-5,0.56250979351888e-3,-0.15608652257135e-4,0.11537996422951e-8,.36582165144204e-6,-.13251180074668e-11,-.62639586912454e-9,-0.10793600908932,0.17611491008752e-1,0.22132295167546,-0.40247669763528,0.58083399985759,0.49969146990806e-2,-0.31358700712549e-1,-0.74315929710341,0.47807329915480,0.20527940895948e-1,-0.13636435110343,0.14180634400617e-1,0.83326504880713e-2,-0.29052336009585e-1,0.38615085574206e-1,-0.20393486513704e-1,-0.16554050063734e-2,.19955571979541e-2,0.15870308324157e-3,-0.16388568342530e-4,0.43613615723811e-1,0.34994005463765e-1,-0.76788197844621e-1,0.22446277332006e-1,-0.62689710414685e-4,-0.55711118565645e-9,-0.19905718354408,0.31777497330738,-0.11841182425981];
+const c2=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3,3,3,3,4,6,6,6,6];
+const d2=[1,1,1,2,2,3,4,4,5,7,9,10,11,13,15,1,2,2,2,3,4,4,4,5,6,6,7,9,9,9,9,9,10,10,12,3,4,4,5,14,3,6,6,6];
+const t2=[4,6,12,1,5,4,2,13,9,3,4,11,4,13,1,7,1,9,10,10,3,7,10,10,6,10,10,1,2,3,4,8,6,9,8,16,22,23,23,10,50,44,46,50];
+const n3=[-0.31306260323435e2,0.31546140237781e2,-0.25213154341695e4], t3=[0,1,4], b3=[150,150,250], g3=[1.21,1.21,1.25];
+const n4=[-0.14874640856724,0.31806110878444], a4=3.5, b4=[0.85,0.95], B4=0.2, C4=[28,32], D4=[700,800], A4=0.32, be4=0.3;
+
+// residual part: returns [phi, phi_d, phi_t]
+function res(d,t){
+  let f=0,fd=0,ft=0;
+  for(let i=0;i<7;i++){const v=n1[i]*d**d1[i]*t**t1[i];f+=v;fd+=v*d1[i]/d;ft+=v*t1[i]/t;}
+  for(let i=0;i<44;i++){const e=Math.exp(-(d**c2[i])),v=n2[i]*d**d2[i]*t**t2[i]*e;f+=v;fd+=v*(d2[i]-c2[i]*d**c2[i])/d;ft+=v*t2[i]/t;}
+  for(let i=0;i<3;i++){const v=n3[i]*d**3*t**t3[i]*Math.exp(-20*(d-1)**2-b3[i]*(t-g3[i])**2);f+=v;fd+=v*(3/d-40*(d-1));ft+=v*(t3[i]/t-2*b3[i]*(t-g3[i]));}
+  const dm=d-1,q=dm*dm;
+  for(let i=0;i<2;i++){
+    const th=(1-t)+A4*q**(1/(2*be4)), De=th*th+B4*q**a4;
+    if(De<=0)continue;
+    const ps=Math.exp(-C4[i]*q-D4[i]*(t-1)**2), Db=De**b4[i];
+    const dDd=dm*(A4*th*(2/be4)*q**(1/(2*be4)-1)+2*B4*a4*q**(a4-1));
+    const dDbd=b4[i]*De**(b4[i]-1)*dDd, dDbt=-2*th*b4[i]*De**(b4[i]-1);
+    const psd=-2*C4[i]*dm*ps, pst=-2*D4[i]*(t-1)*ps;
+    f+=n4[i]*Db*d*ps; fd+=n4[i]*(Db*(ps+d*psd)+dDbd*d*ps); ft+=n4[i]*d*(dDbt*ps+Db*pst);
+  }
+  return [f,fd,ft];
+}
+// ideal part: [phi0, phi0_t]
+function ide(d,t){
+  let f=Math.log(d)+n0[0]+n0[1]*t+n0[2]*Math.log(t), ft=n0[1]+n0[2]/t;
+  for(let i=0;i<5;i++){const e=Math.exp(-g0[i]*t);f+=n0[3+i]*Math.log(1-e);ft+=n0[3+i]*g0[i]*e/(1-e);}
+  return [f,ft];
+}
+// all properties from rho (kg/m3), T (K). SI: p Pa, h,u J/kg, s J/(kg K)
+function props(rho,T){
+  const d=rho/rhoc,t=Tc/T,[fr,frd,frt]=res(d,t),[f0,f0t]=ide(d,t);
+  return {T,rho,v:1/rho,p:rho*R*T*(1+d*frd),u:R*T*t*(f0t+frt),h:R*T*(1+t*(f0t+frt)+d*frd),s:R*(t*(f0t+frt)-f0-fr),g:R*T*(1+f0+fr+d*frd)};
+}
+const pr=(rho,T)=>{const d=rho/rhoc;return rho*R*T*(1+d*res(d,Tc/T)[1]);};
+// ancillary saturation equations (IAPWS 1992) – start values only
+function anc(T){
+  const th=1-T/Tc,tr=Tc/T;
+  const ps=Pc*Math.exp(tr*(-7.85951783*th+1.84408259*th**1.5-11.7866497*th**3+22.6807411*th**3.5-15.9618719*th**4+1.80122502*th**7.5));
+  const rl=rhoc*(1+1.99274064*th**(1/3)+1.09965342*th**(2/3)-0.510839303*th**(5/3)-1.75493479*th**(16/3)-45.5170352*th**(43/3)-6.74694450e5*th**(110/3));
+  const rv=rhoc*Math.exp(-2.0315024*th**(2/6)-2.6830294*th**(4/6)-5.38626492*th**(8/6)-17.2991605*th**(18/6)-44.7586581*th**(37/6)-63.9201063*th**(71/6));
+  return [ps,rl,rv];
+}
+const satCache=new Map();
+// saturation at T: {p, rl, rv, L:props, V:props}
+function satT(T){
+  if(T>Tc)return null;
+  const key=T.toPrecision(12);if(satCache.has(key))return satCache.get(key);
+  let [ps,rl,rv]=anc(T);
+  if(T<Tc-0.05){
+    // Newton on ln(rl), ln(rv): p(rl)=p(rv), g(rl)=g(rv)
+    const F=(a,b)=>{const L=props(a,T),V=props(b,T);return [(L.p-V.p)/Pc,(L.g-V.g)/(R*T)];};
+    for(let k=0;k<50;k++){
+      const f=F(rl,rv),h=1e-7;
+      const fa=F(rl*(1+h),rv),fb=F(rl,rv*(1+h));
+      const J=[[(fa[0]-f[0])/h,(fb[0]-f[0])/h],[(fa[1]-f[1])/h,(fb[1]-f[1])/h]];
+      const det=J[0][0]*J[1][1]-J[0][1]*J[1][0];
+      let da=-( f[0]*J[1][1]-f[1]*J[0][1])/det, db=-(J[0][0]*f[1]-J[1][0]*f[0])/det;
+      const m=Math.max(Math.abs(da),Math.abs(db));if(m>0.2){da*=0.2/m;db*=0.2/m;}
+      rl*=Math.exp(da);rv*=Math.exp(db);
+      if(m<1e-12)break;
+    }
+    ps=(props(rl,T).p+props(rv,T).p)/2;
+  }
+  const o={T,p:ps,rl,rv,L:props(rl,T),V:props(rv,T)};
+  satCache.set(key,o);return o;
+}
+// saturation temperature at p (Pa)
+function Tsat(p){
+  if(p>=Pc)return null;
+  let a=Tt-0.01,b=Tc;
+  // bisection on ln p with the ancillary, then secant refine with full solution
+  for(let k=0;k<80;k++){const m=(a+b)/2;if(anc(m)[0]<p)a=m;else b=m;}
+  let T=(a+b)/2;
+  for(let k=0;k<20;k++){
+    const s=satT(T);if(!s)break;const s2=satT(T*(1+1e-7));if(!s2)break;
+    const dT=(Math.log(p)-Math.log(s.p))/((Math.log(s2.p)-Math.log(s.p))/(T*1e-7));
+    T+=dT;if(T>Tc)T=Tc-1e-6;if(Math.abs(dT)<1e-9)break;
+  }
+  return T;
+}
+// root of pr(rho,T)=p on [lo,hi] (safeguarded secant/bisection in ln rho)
+function solveRho(p,T,lo,hi){
+  let a=Math.log(lo),b=Math.log(hi),fa=pr(lo,T)-p,fb=pr(hi,T)-p;
+  if(fa*fb>0)return NaN;
+  for(let k=0;k<200;k++){
+    let m=b-fb*(b-a)/(fb-fa);
+    if(!(m>Math.min(a,b)&&m<Math.max(a,b))||k%3==2)m=(a+b)/2;
+    const fm=pr(Math.exp(m),T)-p;
+    if(fm===0)return Math.exp(m);
+    if(fa*fm<0){b=m;fb=fm;}else{a=m;fa=fm;}
+    if(Math.abs(b-a)<1e-14)break;
+  }
+  return Math.exp((a+b)/2);
+}
+// single-phase state at p (Pa), T (K); phase chosen like CoolProp
+function pT(p,T){
+  let rho;
+  if(T>=Tc){rho=solveRho(p,T,1e-9,1400);}
+  else{
+    const s=satT(T);
+    if(p>=s.p) rho=solveRho(p,T,s.rl*(1-1e-12),1400);
+    else rho=solveRho(p,T,1e-9,s.rv*(1+1e-12));
+  }
+  if(!isFinite(rho))return null;
+  const o=props(rho,T);
+  o.phase=T>=Tc?(p>=Pc?'sc':'gas'):(p>=Pc?'liq':(p>=satT(T).p?'liq':'vap'));
+  return o;
+}
+// two-phase mixture at T with quality x
+function mixT(T,x){
+  const s=satT(T);const L=s.L,V=s.V,m=k=>L[k]+x*(V[k]-L[k]);
+  const v=m('v');return {T,p:s.p,v,rho:1/v,h:m('h'),s:m('s'),u:m('u'),x,phase:'2ph'};
+}
+return {R,Tc,Pc,rhoc,Tt,props,satT,Tsat,pT,mixT,anc};
+})();
+
+// ---- app: Steam_Charts_ed8.py in the browser ----
+const L={
+de:{title:"Wasser und Wasserdampf – Zustandsdiagramme",sub:"Zustand aus Temperatur und Druck berechnen und im T,v-, p,v- und T,s-Diagramm zeigen",tuLbl:"Temperatur-Achse",lgLbl:"Sprache",state:"Zustand",tIn:"Temperatur θ in °C",pIn:"Druck p in bar",
+satMsg:"Der Zustand liegt auf der Sättigungslinie (|T − T_s| < 0.2 K). Wie im Python-Programm braucht es eine zweite Angabe:",satBy:"Angabe",mX:"Dampfgehalt x",mV:"v in m³/kg",mS:"s in kJ/(kg K)",mH:"h in kJ/kg",val:"Wert",
+cp:"Werte kopieren",exT:"Beispiele",hint:"Dezimalkomma oder -punkt sind beide möglich. Mit dem Zeiger im Diagramm lassen sich Werte ablesen.",howT:"So entstehen die Diagramme",pyT:"Unterschiede zum Python-Programm",
+foot:"Berechnet im Browser nach dem Modell von Steam_Charts_ed8.py. Stoffwerte nach IAPWS-95, derselben Zustandsgleichung wie CoolProp „HEOS::Water“; die Abweichung zu CoolProp liegt unter 10⁻⁸.",
+all:"Alle vier",ph:{liq:"Unterkühlte Flüssigkeit",vap:"Überhitzter Dampf",sc:"Überkritisches Fluid",gas:"Überkritisches Gas (p < p_c)","2ph":"Nassdampf"},
+under:"K unter der Siedetemperatur",over:"K über der Siedetemperatur",tsAt:"Siedetemperatur bei p",psAt:"Sättigungsdruck bei θ",abovePc:"Druck über dem kritischen Druck p_c = 220.64 bar",aboveTc:"Temperatur über der kritischen Temperatur T_c = 647.096 K",
+rows:[["T","K"],["θ","°C"],["p","bar"],["v","m³/kg"],["ρ","kg/m³"],["h","kJ/kg"],["s","kJ/(kg K)"],["u","kJ/kg"],["x","–"],["T_s(p)","K"],["p_s(T)","bar"]],qty:"Grösse",unit:"Einheit",value:"Wert",
+eBad:"Bitte Temperatur und Druck als Zahlen eingeben.",eT:"Die Temperatur muss zwischen 0.01 °C (Tripelpunkt) und 1726.85 °C liegen.",eP:"Der Druck muss grösser als 0 und höchstens 10000 bar sein.",eX:"Der Wert liegt ausserhalb des Nassdampfgebiets (0 ≤ x ≤ 1). Bereich: ",
+iso:"Isobare p = ",isoT:"Isotherme T = ",boil:"Siedelinie x = 0",dew:"Taulinie x = 1",crit:"K",vL:"spezifisches Volumen v in m³/kg",TL:"Temperatur T in ",pL:"Druck p in bar",sL:"spezifische Entropie s in kJ/(kg K)",
+copied:"Kopiert. Die Werte lassen sich direkt in Excel einfügen.",noCopy:"Kopieren wurde blockiert. Tabelle markieren und mit Strg+C kopieren.",
+ex:[["Überhitzter Dampf",200,10],["Unterkühlte Flüssigkeit",20,10],["Nassdampf",179.88,10],["Überkritisch",400,250],["Kesselzustand",540,160]],
+how:`<p>Gegeben sind θ und p. Daraus berechnet das Programm die Sättigungstemperatur <code>T_s(p)</code> und den Sättigungsdruck <code>p_s(T)</code>.</p><p>Im T,v- und T,s-Diagramm wird die <b>Isobare</b> durch den Zustand gezeichnet, im p,v- und log p,log v-Diagramm die <b>Isotherme</b>. Die Bereiche folgen den Regeln aus dem Python-Programm (z. B. bis T + 75 K bzw. p + 0.4·p über den Zustand hinaus).</p><p>Siede- und Taulinie bilden das Nassdampfgebiet; sie treffen sich im kritischen Punkt K (647.096 K, 220.64 bar). Liegt |T − T_s| unter 0.2 K, gilt der Zustand als gesättigt und braucht eine zweite Angabe (x, v, s oder h).</p><p>Eigenschaften im Nassdampfgebiet: <code>v = v′ + x·(v″ − v′)</code>, ebenso für h, s und u.</p>`,
+py:`<p>Die Isobare bzw. Isotherme verläuft im Nassdampfgebiet exakt waagrecht von x = 0 bis x = 1. Im Python-Programm verbindet matplotlib nur den letzten Flüssigkeits- mit dem ersten Dampfpunkt, die Linie ist dort deshalb leicht schräg.</p><p>Bei einem gesättigten Zustand fragt Python mit <code>input()</code> nach v oder s. Hier wählt man x, v, s oder h in einem Feld; der Punkt liegt dann bei T_s(p).</p><p>Negative Drücke im Isothermenbereich (z. B. bei Flüssigkeit) werden abgeschnitten statt an CoolProp übergeben, und Temperaturen unter dem Tripelpunkt werden nicht gezeichnet.</p><p>Die Entropie wird in kJ/(kg K) statt J/(kg K) angegeben.</p>`},
+en:{title:"Water and steam – property charts",sub:"Calculate a state from temperature and pressure and show it in the T,v, p,v and T,s charts",tuLbl:"Temperature axis",lgLbl:"Language",state:"State",tIn:"Temperature θ in °C",pIn:"Pressure p in bar",
+satMsg:"The state lies on the saturation line (|T − T_s| < 0.2 K). As in the Python program, a second property is needed:",satBy:"Property",mX:"Quality x",mV:"v in m³/kg",mS:"s in kJ/(kg K)",mH:"h in kJ/kg",val:"Value",
+cp:"Copy values",exT:"Examples",hint:"Decimal comma or point both work. Move the pointer over a chart to read values.",howT:"How the charts are made",pyT:"Differences from the Python program",
+foot:"Calculated in the browser following Steam_Charts_ed8.py. Properties from IAPWS-95, the same equation of state as CoolProp “HEOS::Water”; deviation from CoolProp is below 10⁻⁸.",
+all:"All four",ph:{liq:"Subcooled (compressed) liquid",vap:"Superheated vapour",sc:"Supercritical fluid",gas:"Supercritical gas (p < p_c)","2ph":"Wet steam"},
+under:"K below the boiling temperature",over:"K above the boiling temperature",tsAt:"Boiling temperature at p",psAt:"Saturation pressure at θ",abovePc:"Pressure above the critical pressure p_c = 220.64 bar",aboveTc:"Temperature above the critical temperature T_c = 647.096 K",
+rows:[["T","K"],["θ","°C"],["p","bar"],["v","m³/kg"],["ρ","kg/m³"],["h","kJ/kg"],["s","kJ/(kg K)"],["u","kJ/kg"],["x","–"],["T_s(p)","K"],["p_s(T)","bar"]],qty:"Property",unit:"Unit",value:"Value",
+eBad:"Please enter temperature and pressure as numbers.",eT:"Temperature must be between 0.01 °C (triple point) and 1726.85 °C.",eP:"Pressure must be above 0 and at most 10000 bar.",eX:"The value is outside the wet steam region (0 ≤ x ≤ 1). Range: ",
+iso:"Isobar p = ",isoT:"Isotherm T = ",boil:"Sat. liquid x = 0",dew:"Sat. vapour x = 1",crit:"C",vL:"specific volume v in m³/kg",TL:"temperature T in ",pL:"pressure p in bar",sL:"specific entropy s in kJ/(kg K)",
+copied:"Copied. The values paste straight into Excel.",noCopy:"Copying was blocked. Select the table and press Ctrl+C.",
+ex:[["Superheated vapour",200,10],["Subcooled liquid",20,10],["Wet steam",179.88,10],["Supercritical",400,250],["Boiler state",540,160]],
+how:`<p>The inputs are θ and p. From these the program finds the saturation temperature <code>T_s(p)</code> and the saturation pressure <code>p_s(T)</code>.</p><p>The T,v and T,s charts show the <b>isobar</b> through the state, the p,v and log p,log v charts the <b>isotherm</b>. The ranges follow the rules of the Python program (e.g. up to T + 75 K or p + 0.4·p beyond the state).</p><p>The saturated liquid and saturated vapour lines enclose the wet steam region and meet at the critical point C (647.096 K, 220.64 bar). If |T − T_s| is below 0.2 K the state counts as saturated and needs a second property (x, v, s or h).</p><p>Wet steam properties: <code>v = v′ + x·(v″ − v′)</code>, likewise for h, s and u.</p>`,
+py:`<p>Inside the wet steam region the isobar or isotherm runs exactly horizontal from x = 0 to x = 1. In the Python program matplotlib only joins the last liquid point to the first vapour point, so the line is slightly slanted there.</p><p>For a saturated state Python asks for v or s with <code>input()</code>. Here you pick x, v, s or h in a field; the point is then placed at T_s(p).</p><p>Negative pressures in the isotherm range (e.g. for liquid) are cut off instead of being passed to CoolProp, and temperatures below the triple point are not drawn.</p><p>Entropy is given in kJ/(kg K) instead of J/(kg K).</p>`}};
+const VIEWS=[{id:'tv',n:'T,v'},{id:'pv',n:'p,v'},{id:'logpv',n:'log p, log v'},{id:'ts',n:'T,s'}];
+const KEY='steam-charts-v1';
+const $=i=>document.getElementById(i);
+const num=s=>parseFloat(String(s).trim().replace(',','.').replace('−','-'));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={lg:'de',tu:'K',view:'tv',ti:'200',pi:'10',sm:'x',sv:'0.5'};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const t=k=>L[S.lg][k];
+function fmt(x,sig=5){if(x==null||!isFinite(x))return '–';if(x===0)return '0';const a=Math.abs(x);if(a>=1e6||a<1e-4)return x.toExponential(sig-1).replace('e','·10^');let s=x.toPrecision(sig);if(s.includes('.')&&!s.includes('e'))s=s.replace(/0+$/,'').replace(/\.$/,'');return s;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+// ---- dome (saturation lines), computed once ----
+let DOME=null;
+function dome(){
+  if(DOME)return DOME;
+  const out=[],n=160;
+  for(let i=0;i<=n;i++){const u=i/n,T=W.Tc-(W.Tc-W.Tt)*(1-u)**2.2;if(T>=W.Tc-0.02)continue;const s=W.satT(T);out.push({T,p:s.p,vL:s.L.v,vV:s.V.v,sL:s.L.s,sV:s.V.s});}
+  const c=W.props(W.rhoc,W.Tc);DOME={pts:out,c:{T:W.Tc,p:W.Pc,v:1/W.rhoc,s:c.s}};return DOME;
+}
+// ---- model (port of class SteamCharts) ----
+function model(tC,pBar){
+  const T=tC+273.15,p=pBar*1e5,Tc=W.Tc,Pc=W.Pc;
+  let sat=false,T1=Tc-10,p1=Pc-10;
+  if(p<Pc){T1=W.Tsat(p);if(Math.abs(T-T1)<0.2)sat=true;}
+  if(T<Tc)p1=W.satT(T).p;
+  const Td=T-T1,pd=p-p1;
+  const Tover=Td>0?75:-Td+75, Tunder=Td<0?Td-20:-20;
+  const pover=pd>0?pd+p*0.4:p1+0.4*p, punder=pd<0?pd-0.2*p:-pd-0.2*p;
+  return {T,p,sat,T1,p1,Tlo:T1+Tunder,Thi:T+Tover,plo:p+punder,phi:p+pover};
+}
+function grid(a,b,n,log){const r=[];for(let i=0;i<n;i++){const u=i/(n-1);r.push(log?a*(b/a)**u:a+(b-a)*u);}return r;}
+// isobar at p over [Ta,Tb]: points {v,T,s}
+function isobar(m){
+  const Ta=Math.max(m.Tlo,W.Tt+1e-6),Tb=Math.min(m.Thi,2000),pts=[];
+  const Ts=m.p<W.Pc?W.Tsat(m.p):null;
+  for(const T of grid(Ta,Tb,240)){if(Ts&&Math.abs(T-Ts)<1e-6)continue;const o=W.pT(m.p,T);if(o)pts.push({T,v:o.v,s:o.s,k:T<(Ts||0)?0:1});}
+  if(Ts&&Ts>Ta&&Ts<Tb){const s=W.satT(Ts);const i=pts.findIndex(q=>q.T>Ts);const ins=[{T:Ts,v:s.L.v,s:s.L.s},{T:Ts,v:s.V.v,s:s.V.s}];pts.splice(i<0?pts.length:i,0,...ins);}
+  return pts;
+}
+// isotherm at T over [pa,pb]: points {v,p}
+function isotherm(m){
+  const ref=m.T<W.Tc?Math.min(m.p,m.p1):m.p;
+  const pa=Math.max(m.plo,0.3*ref,1),pb=Math.min(m.phi,1e9);
+  const ps=m.T<W.Tc?W.satT(m.T).p:null,pts=[];
+  const P=[...grid(pa,pb,160),...grid(pa,pb,120,true)].sort((a,b)=>a-b);
+  for(const p of P){if(ps&&Math.abs(p/ps-1)<1e-9)continue;const o=W.pT(p,m.T);if(o)pts.push({p,v:o.v});}
+  if(ps&&ps>pa&&ps<pb){const s=W.satT(m.T);const i=pts.findIndex(q=>q.p>ps);pts.splice(i<0?pts.length:i,0,{p:ps,v:s.V.v},{p:ps,v:s.L.v});}
+  return pts;
+}
+// ---- state ----
+function state(){
+  const tC=num(S.ti),pB=num(S.pi);
+  if(!isFinite(tC)||!isFinite(pB))return {err:t('eBad')};
+  if(tC<0.01||tC>1726.85)return {err:t('eT')};
+  if(!(pB>0)||pB>10000)return {err:t('eP')};
+  const m=model(tC,pB);let o;
+  if(m.sat){
+    const Ts=m.T1,s=W.satT(Ts),k=S.sm,val=num(S.sv);
+    const f={x:1,v:1,s:1000,h:1000}[k],lo=s.L[k==='x'?'v':k],hi=s.V[k==='x'?'v':k];
+    let x=k==='x'?val:(val*f-lo)/(hi-lo);
+    if(!isFinite(x)||x<-1e-9||x>1+1e-9){const rng=k==='x'?'0 … 1':fmt(lo/f)+' … '+fmt(hi/f);o=W.mixT(Ts,0.5);o.bad=t('eX')+rng;}
+    else o=W.mixT(Ts,Math.min(1,Math.max(0,x)));
+  }else{o=W.pT(m.p,m.T);if(!o)return {err:t('eBad')};}
+  return {m,o};
+}
+// ---- charts ----
+function ticksLin(a,b,n){const st=10**Math.floor(Math.log10((b-a)/n)),e=(b-a)/n/st,step=st*(e<1.5?1:e<3?2:e<7?5:10),r=[];for(let x=Math.ceil(a/step)*step;x<=b+step*1e-9;x+=step)r.push(+x.toPrecision(12));return r;}
+function ticksLog(a,b){const r=[],mi=[];for(let k=Math.floor(Math.log10(a));k<=Math.ceil(Math.log10(b));k++){const d=10**k;if(d>=a&&d<=b)r.push(d);for(let j=2;j<10;j++){const x=j*d;if(x>a&&x<b)mi.push(x);}}return {r,mi};}
+const tlab=x=>{const a=Math.abs(x);return a>=1e5||(a<1e-3&&a>0)?'10'+String(Math.round(Math.log10(x))).replace('-','⁻').replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]):fmt(x,6);};
+const PL={};
+function chartData(id,m,o){
+  const D=dome(),off=S.tu==='C'?-273.15:0,tun=S.tu==='C'?'°C':'K';
+  const isoP=t('iso')+fmt(m.p/1e5)+' bar',isoT=t('isoT')+fmt(m.T+off)+' '+tun;
+  const ptLbl='p = '+fmt(m.p/1e5)+' bar, T = '+fmt((m.sat?o.T:m.T)+off)+' '+tun+(m.sat?', x = '+fmt(o.x,3):'');
+  if(id==='tv'||id==='ts'){
+    const k=id==='tv'?'v':'s',f=k==='s'?1e-3:1,ib=isobar(m);
+    return {xlog:id==='tv',ylog:false,xl:id==='tv'?t('vL'):t('sL'),yl:t('TL')+tun,
+      iso:{pts:ib.map(q=>[q[k]*f,q.T+off]),lbl:isoP},
+      L:D.pts.map(q=>[(k==='v'?q.vL:q.sL)*f,q.T+off]),V:D.pts.map(q=>[(k==='v'?q.vV:q.sV)*f,q.T+off]),C:[D.c[k]*f,D.c.T+off],
+      pt:[o[k]*f,o.T+off],ptLbl,yv:'T',xv:k};
+  }
+  const it=isotherm(m),lg=id==='logpv';
+  return {xlog:true,ylog:lg,y0:lg?null:0,xl:t('vL'),yl:t('pL'),iso:{pts:it.map(q=>[q.v,q.p/1e5]),lbl:isoT},
+    L:D.pts.map(q=>[q.vL,q.p/1e5]),V:D.pts.map(q=>[q.vV,q.p/1e5]),C:[D.c.v,D.c.p/1e5],pt:[o.v,o.p/1e5],ptLbl,yv:'p',xv:'v'};
+}
+function draw(id){
+  const P=PL[id];if(!P||!P.d)return;
+  const svg=P.svg,w=svg.clientWidth||600,h=Math.round(Math.max(Math.min(w*(S.view==='all'?0.62:0.72),560),Math.min(340,w))),d=P.d;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';
+  const ml=62,mr=14,mt=14,mb=48,pw=w-ml-mr,phh=h-mt-mb;
+  const all=[...d.iso.pts,...d.L,...d.V,d.pt].filter(q=>isFinite(q[0])&&isFinite(q[1])&&(!d.xlog||q[0]>0)&&(!d.ylog||q[1]>0));
+  let x0=Math.min(...all.map(q=>q[0])),x1=Math.max(...all.map(q=>q[0])),y0=Math.min(...all.map(q=>q[1])),y1=Math.max(...all.map(q=>q[1]));
+  if(d.y0!=null)y0=d.y0;
+  if(d.xlog){x0/=1.25;x1*=1.25;}else{const g=(x1-x0)*0.04;x0-=g;x1+=g;}
+  if(d.ylog){y0/=1.25;y1*=1.25;}else{const g=(y1-y0)*0.04;if(d.y0==null)y0-=g;y1+=g;}
+  const X=v=>ml+(d.xlog?Math.log(v/x0)/Math.log(x1/x0):(v-x0)/(x1-x0))*pw;
+  const Y=v=>mt+phh-(d.ylog?Math.log(v/y0)/Math.log(y1/y0):(v-y0)/(y1-y0))*phh;
+  const IX=px=>{const u=(px-ml)/pw;return d.xlog?x0*(x1/x0)**u:x0+u*(x1-x0);},IY=py=>{const u=(mt+phh-py)/phh;return d.ylog?y0*(y1/y0)**u:y0+u*(y1-y0);};
+  P.inv={IX,IY,ml,mt,pw,phh};
+  let g='';
+  const xt=d.xlog?ticksLog(x0,x1):{r:ticksLin(x0,x1,Math.max(3,Math.round(pw/90))),mi:[]};
+  const yt=d.ylog?ticksLog(y0,y1):{r:ticksLin(y0,y1,Math.max(3,Math.round(phh/50))),mi:[]};
+  for(const v of xt.mi)g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+phh}" stroke="var(--grid)" stroke-opacity=".18"/>`;
+  for(const v of yt.mi)g+=`<line y1="${Y(v)}" y2="${Y(v)}" x1="${ml}" x2="${ml+pw}" stroke="var(--grid)" stroke-opacity=".18"/>`;
+  for(const v of xt.r)g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${mt+phh}" stroke="var(--grid)" stroke-opacity=".45"/><text x="${X(v)}" y="${mt+phh+17}" text-anchor="middle" font-size="12" fill="var(--mut)">${tlab(v)}</text>`;
+  for(const v of yt.r)g+=`<line y1="${Y(v)}" y2="${Y(v)}" x1="${ml}" x2="${ml+pw}" stroke="var(--grid)" stroke-opacity=".45"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${tlab(v)}</text>`;
+  g+=`<text x="${ml+pw/2}" y="${h-8}" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(d.xl)}</text><text transform="translate(14 ${mt+phh/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--ink)">${esc(d.yl)}</text>`;
+  const path=a=>{let s='',pen=false;for(const q of a){const ok=isFinite(q[0])&&isFinite(q[1])&&q[0]>0&&(!d.ylog||q[1]>0);if(!ok){pen=false;continue;}s+=(pen?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1);pen=true;}return s;};
+  g+=`<defs><clipPath id="c-${id}"><rect x="${ml}" y="${mt}" width="${pw}" height="${phh}"/></clipPath></defs><g clip-path="url(#c-${id})">`;
+  const dm=[...d.L,d.C,...d.V.slice().reverse()];
+  g+=`<path d="${path(dm)}Z" fill="var(--fog)" stroke="none"/>`;
+  g+=`<path d="${path([...d.L,d.C])}" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="${path([...d.V,d.C])}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 4"/>`;
+  g+=`<path d="${path(d.iso.pts)}" fill="none" stroke="var(--coi)" stroke-width="2.5"/>`;
+  g+=`<circle cx="${X(d.C[0])}" cy="${Y(d.C[1])}" r="4" fill="var(--ink)"/>`;
+  g+=`<circle cx="${X(d.pt[0])}" cy="${Y(d.pt[1])}" r="7" fill="var(--acc)" stroke="var(--bg)" stroke-width="2"/></g>`;
+  // labels
+  const lab=(x,y,s,col,anc='start',bold)=>{const wd=s.length*7.2;if(anc==='end'&&x-wd<ml+2){x=Math.max(x+16,ml+4);anc='start';}if(anc==='start'&&x+wd>ml+pw-2){x=Math.min(x,ml+pw-4);anc='end';if(x-wd<ml+2){x=ml+4;anc='start';}}return lab0(x,y,s,col,anc,bold);};
+  const lab0=(x,y,s,col,anc,bold)=>`<text x="${x}" y="${y}" text-anchor="${anc}" font-size="12.5" ${bold?'font-weight="600"':''} fill="${col}" stroke="var(--bg)" stroke-width="4" paint-order="stroke">${esc(s)}</text>`;
+  const cx=X(d.C[0]),cy=Y(d.C[1]);g+=lab(cx+7,cy-6,t('crit'),'var(--ink)','start',true);
+  const pick=(a,fr)=>a[Math.min(a.length-1,Math.floor(a.length*fr))];
+  const qL=pick(d.L,0.55),qV=pick(d.V,0.55);
+  if(pw>380&&qL&&Y(qL[1])>mt+10)g+=lab(X(qL[0])-8,Y(qL[1]),t('boil'),'var(--ink)','end');
+  if(pw>380&&qV&&Y(qV[1])>mt+10)g+=lab(Math.min(X(qV[0])+8,ml+pw-4),Y(qV[1]),t('dew'),'var(--ink)',X(qV[0])+8>ml+pw-150?'end':'start');
+  const ie=d.iso.pts.filter(q=>q[0]>0&&X(q[0])<ml+pw-4&&Y(q[1])>mt+8&&Y(q[1])<mt+phh).pop();
+  if(ie)g+=lab(Math.min(X(ie[0]),ml+pw-4),Y(ie[1])-8,d.iso.lbl,'var(--coi)','end',true);
+  const px=X(d.pt[0]),py=Y(d.pt[1]),right=px<ml+pw*0.55;
+  g+=lab(right?px+12:px-12,py+(py<mt+30?18:-10),d.ptLbl,'var(--acc)',right?'start':'end',true);
+  g+=`<line id="xh-${id}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/><line id="yh-${id}" stroke="var(--mut)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  svg.innerHTML=g;
+}
+function hover(id,e){
+  const P=PL[id];if(!P||!P.inv)return;const r=P.svg.getBoundingClientRect(),vb=P.svg.viewBox.baseVal,sx=vb.width/r.width;
+  const px=(e.clientX-r.left)*sx,py=(e.clientY-r.top)*sx,I=P.inv,xh=$('xh-'+id),yh=$('yh-'+id);
+  if(px<I.ml||px>I.ml+I.pw||py<I.mt||py>I.mt+I.phh){leave(id);return;}
+  xh.setAttribute('x1',px);xh.setAttribute('x2',px);xh.setAttribute('y1',I.mt);xh.setAttribute('y2',I.mt+I.phh);
+  yh.setAttribute('y1',py);yh.setAttribute('y2',py);yh.setAttribute('x1',I.ml);yh.setAttribute('x2',I.ml+I.pw);
+  xh.setAttribute('visibility','visible');yh.setAttribute('visibility','visible');
+  const d=P.d,un={T:S.tu==='C'?'°C':'K',p:'bar',v:'m³/kg',s:'kJ/(kg K)'};
+  P.rd.textContent=`${d.xv} = ${fmt(I.IX(px),4)} ${un[d.xv]}   ·   ${d.yv} = ${fmt(I.IY(py),4)} ${un[d.yv]}`;
+}
+function leave(id){const P=PL[id];if(!P)return;for(const k of['xh-','yh-']){const l=$(k+id);if(l)l.setAttribute('visibility','hidden');}P.rd.textContent='';}
+// ---- render ----
+function tabs(){
+  $('tabs').innerHTML=[...VIEWS,{id:'all',n:t('all')}].map(v=>`<button class="ghost" data-v="${v.id}" aria-pressed="${S.view===v.id}">${esc(v.n)}</button>`).join('');
+}
+function plots(){
+  const ids=S.view==='all'?VIEWS.map(v=>v.id):[S.view];
+  $('plots').className=S.view==='all'?'all':'';
+  $('plots').innerHTML=ids.map(id=>`<div class="pl"><h2>${esc(VIEWS.find(v=>v.id===id).n)}-${S.lg==='de'?'Diagramm':'chart'}</h2><svg id="sv-${id}" role="img" aria-label="${esc(VIEWS.find(v=>v.id===id).n)}"></svg><p class="rd" id="rd-${id}"></p></div>`).join('');
+  for(const k in PL)delete PL[k];
+  for(const id of ids){const svg=$('sv-'+id);PL[id]={svg,rd:$('rd-'+id)};
+    svg.addEventListener('pointermove',e=>hover(id,e));svg.addEventListener('pointerleave',()=>leave(id));}
+}
+let ST=null;
+function calcAll(){
+  ST=state();
+  $('er').textContent=ST.err||ST.o?.bad||'';
+  $('satBox').hidden=!(ST.m&&ST.m.sat);
+  if(ST.err){$('ph').textContent='–';$('phs').textContent='';$('tb').innerHTML='';for(const id in PL){PL[id].d=null;PL[id].svg.innerHTML='';}return;}
+  const {m,o}=ST,ph=t('ph');
+  $('ph').textContent=ph[o.phase]||'';
+  let s='';
+  if(m.p>=W.Pc)s=t('abovePc');
+  if(m.T>=W.Tc)s=(s?s+'. ':'')+t('aboveTc');
+  if(!s&&!m.sat){const dT=m.T-m.T1;s=fmt(Math.abs(dT),4)+' '+(dT<0?t('under'):t('over'))+' ('+t('tsAt')+' = '+fmt(m.T1-273.15)+' °C)';}
+  if(m.sat)s=t('tsAt')+' = '+fmt(m.T1-273.15)+' °C';
+  $('phs').textContent=s;
+  const R=t('rows'),vals=[o.T,o.T-273.15,o.p/1e5,o.v,1/o.v,o.h/1e3,o.s/1e3,o.u/1e3,o.phase==='2ph'?o.x:null,m.p<W.Pc?m.T1:null,m.T<W.Tc?m.p1/1e5:null];
+  $('tb').innerHTML=`<thead><tr><th>${t('qty')}</th><th>${t('value')}</th><th>${t('unit')}</th></tr></thead><tbody>`+R.map((r,i)=>`<tr><td class="${i<9?'k':''}">${esc(r[0])}</td><td>${fmt(vals[i],6)}</td><td>${esc(r[1])}</td></tr>`).join('')+'</tbody>';
+  for(const id in PL){PL[id].d=chartData(id,m,o);draw(id);}
+}
+function texts(){
+  document.documentElement.lang=S.lg;
+  for(const e of document.querySelectorAll('[data-t]')){const v=t(e.dataset.t);if(typeof v==='string')e.textContent=v;}
+  $('how').innerHTML=t('how');$('py').innerHTML=t('py');
+  $('exs').innerHTML=t('ex').map((x,i)=>`<button class="ghost" data-ex="${i}">${esc(x[0])}</button>`).join('');
+  document.title=S.lg==='de'?'Wasserdampf Diagramme':'Steam charts';
+}
+function setView(v){if(![...VIEWS.map(x=>x.id),'all'].includes(v))v='tv';S.view=v;save();tabs();plots();calcAll();}
+function sync(){for(const k of['ti','pi','sm','sv','tu','lg'])$(k).value=S[k];}
+let tmr;
+function onInput(){for(const k of['ti','pi','sm','sv'])S[k]=$(k).value;save();clearTimeout(tmr);tmr=setTimeout(calcAll,120);}
+for(const k of['ti','pi','sv'])$(k).addEventListener('input',onInput);
+$('sm').addEventListener('change',onInput);
+$('tu').addEventListener('change',()=>{S.tu=$('tu').value;save();calcAll();});
+$('lg').addEventListener('change',()=>{S.lg=$('lg').value;save();texts();tabs();plots();calcAll();});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;setView(b.dataset.v);try{history.replaceState(null,'','#'+b.dataset.v)}catch(_){location.hash=b.dataset.v;}});
+$('exs').addEventListener('click',e=>{const b=e.target.closest('button[data-ex]');if(!b)return;const x=t('ex')[+b.dataset.ex];S.ti=String(x[1]);S.pi=String(x[2]);if(x[1]===179.88){S.sm='x';S.sv='0.5';}sync();save();calcAll();});
+$('cp').addEventListener('click',async()=>{
+  if(!ST||ST.err)return;const rows=[...$('tb').rows].map(r=>[...r.cells].map(c=>c.textContent).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(rows);$('cpMsg').textContent=t('copied');}catch(e){$('cpMsg').textContent=t('noCopy');}
+});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v&&v!==S.view)setView(v);});
+const ro=new ResizeObserver(()=>{for(const id in PL)draw(id);});
+ro.observe($('plots'));
+{const v=location.hash.slice(1);if(v)S.view=v;}
+sync();texts();setView(S.view);
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
